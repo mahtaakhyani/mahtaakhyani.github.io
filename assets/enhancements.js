@@ -274,7 +274,70 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+    11. Shareable links to tabs: Projects.html#drawing opens that tab
+        (and any parent tab). Clicking a tab updates the address bar,
+        so the URL can be copied and sent as-is.
+     ------------------------------------------------------------------ */
+  var TAB_ALIASES = {
+    drawings: 'drawing', art: 'drawing', paintings: 'drawing',
+    hobbies: 'hobbies-extracurricular', extracurricular: 'hobbies-extracurricular',
+    crafts: 'handy-crafts', video: 'video-editing', videos: 'video-editing',
+    theatre: 'theatre-club', music: 'playing-music'
+  };
+
+  function slugify(s) {
+    return (s || '').toLowerCase().replace(/&amp;|&/g, ' ')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function tabDeepLinks() {
+    var links = document.querySelectorAll('.u-tab-link');
+    if (!links.length) return;
+
+    var bySlug = {};
+    Array.prototype.forEach.call(links, function (a) {
+      var slug = slugify(a.textContent);
+      if (slug && !bySlug[slug]) bySlug[slug] = a;
+    });
+
+    function openFromHash() {
+      var key = slugify(decodeURIComponent(location.hash.slice(1)));
+      if (!key) return;
+      var link = bySlug[TAB_ALIASES[key] || key];
+      if (!link) return;
+
+      /* Open parent tabs first (outermost to innermost), then the target. */
+      var chain = [link];
+      var pane = link.closest('.u-tab-pane');
+      while (pane) {
+        var parentLink = document.querySelector('.u-tab-link[href="#' + pane.id + '"]');
+        if (!parentLink) break;
+        chain.unshift(parentLink);
+        pane = parentLink.closest('.u-tab-pane');
+      }
+      chain.forEach(function (a) { a.click(); });
+
+      var tabs = link.closest('.u-tabs');
+      if (tabs) tabs.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    Array.prototype.forEach.call(links, function (a) {
+      a.addEventListener('click', function () {
+        var slug = slugify(a.textContent);
+        if (slug && history.replaceState) history.replaceState(null, '', '#' + slug);
+      });
+    });
+
+    window.addEventListener('hashchange', openFromHash);
+    /* nicepage wires its tabs late; wait for the full page load. */
+    function start() { setTimeout(openFromHash, 50); }
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
+  }
+
   ready(function () {
+    try { tabDeepLinks(); }        catch (e) {}
     try { stickyHeader(); }        catch (e) {}
     try { markCurrentPage(); }     catch (e) {}
     try { backToTop(); }           catch (e) {}
