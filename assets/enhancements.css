@@ -604,3 +604,71 @@ html, body { overflow-x: hidden; }
   .home-page .u-section-1 .u-text-1 { font-size: 2.1rem !important; }
   .home-page .u-section-1 .u-image-1 { height: 220px !important; }
 }
+
+/* ==========================================================================
+   Portfolio: Drawing cards + Handy-Crafts captions
+   Frames match the Handy-Crafts albums (2px dark border, soft shadow).
+   ========================================================================== */
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  padding: 12px 6px 24px;
+}
+.art-card {
+  margin: 0;
+  background: #fff;
+  border: 2px solid #404040;
+  box-shadow: 5px 5px 20px rgba(0, 0, 0, .4);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+.art-img {
+  display: block;
+  aspect-ratio: 1 / 1;
+  background: #f3f1ec;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.art-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform .35s ease;
+}
+.art-img:hover img { transform: scale(1.04); }
+.art-card figcaption,
+.craft-caption { padding: 12px 4px 2px; text-align: left; }
+.craft-caption { order: 99; margin-top: 4px; }
+.art-title {
+  font-family: "Playfair Display", serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 4px;
+  color: #222;
+}
+.art-year {
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: #c0782a;
+  margin: 0 0 4px;
+}
+.art-note { font-size: .92rem; line-height: 1.45; color: #555; margin: 0 0 2px; }
+
+/* Simple image viewer for the drawings */
+.art-viewer {
+  position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0, 0, 0, .88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; cursor: zoom-out;
+}
+.art-viewer img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; }
+.art-viewer p { color: #eee; margin: 12px 0 0; font-size: 1rem; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .art-img img { transition: none; } }
+.art-card figcaption p, .craft-caption p { margin-top: 0; }
+/* Handy-Crafts boxes: size to their content instead of fixed tall minimums */
+#tab-4506 .u-layout-cell { min-height: 0 !important; }

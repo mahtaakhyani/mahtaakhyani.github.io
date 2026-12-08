@@ -336,7 +336,51 @@
     else window.addEventListener('load', start);
   }
 
+  /* ------------------------------------------------------------------
+    12. Drawing cards: click to view large, Esc / click / arrows to move
+     ------------------------------------------------------------------ */
+  function artViewer() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.art-card .art-img'));
+    if (!links.length) return;
+    var viewer = null, idx = 0;
+
+    function show(i) {
+      idx = (i + links.length) % links.length;
+      var a = links[idx];
+      var title = a.parentNode.querySelector('.art-title');
+      viewer.querySelector('img').src = a.getAttribute('href');
+      viewer.querySelector('img').alt = a.querySelector('img').alt;
+      viewer.querySelector('p').textContent = title ? title.textContent : '';
+    }
+    function close() {
+      if (!viewer) return;
+      viewer.remove(); viewer = null;
+      document.removeEventListener('keydown', onKey);
+      links[idx].focus();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') show(idx + 1);
+      else if (e.key === 'ArrowLeft') show(idx - 1);
+    }
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        viewer = document.createElement('div');
+        viewer.className = 'art-viewer';
+        viewer.setAttribute('role', 'dialog');
+        viewer.setAttribute('aria-modal', 'true');
+        viewer.innerHTML = '<img alt=""><p></p>';
+        viewer.addEventListener('click', close);
+        document.body.appendChild(viewer);
+        document.addEventListener('keydown', onKey);
+        show(i);
+      });
+    });
+  }
+
   ready(function () {
+    try { artViewer(); }           catch (e) {}
     try { tabDeepLinks(); }        catch (e) {}
     try { stickyHeader(); }        catch (e) {}
     try { markCurrentPage(); }     catch (e) {}
