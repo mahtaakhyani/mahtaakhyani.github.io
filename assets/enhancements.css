@@ -640,8 +640,7 @@ html, body { overflow-x: hidden; }
 }
 .art-img:hover img { transform: scale(1.04); }
 .art-card figcaption,
-.craft-caption { padding: 12px 4px 2px; text-align: left; }
-.craft-caption { order: 99; margin-top: 4px; }
+.album-card figcaption { padding: 12px 4px 2px; text-align: left; }
 .art-title {
   font-family: "Playfair Display", serif;
   font-size: 1.15rem;
@@ -669,6 +668,94 @@ html, body { overflow-x: hidden; }
 .art-viewer img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; }
 .art-viewer p { color: #eee; margin: 12px 0 0; font-size: 1rem; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .art-img img { transition: none; } }
-.art-card figcaption p, .craft-caption p { margin-top: 0; }
-/* Handy-Crafts boxes: size to their content instead of fixed tall minimums */
-#tab-4506 .u-layout-cell { min-height: 0 !important; }
+.art-card figcaption p, .album-card figcaption p, .feature-text p { margin-top: 0; }
+
+/* ==========================================================================
+   Handy-Crafts: featured cards (open a pop-up) + album boxes
+   ========================================================================== */
+.crafts { padding: 18px 10px 30px; display: block; }
+.crafts-heading {
+  font-family: "Playfair Display", serif; font-weight: 700; font-size: 1.9rem;
+  margin: 6px 6px 4px; color: #1f1f1f; display: flex; align-items: center; gap: 10px;
+}
+.crafts-heading::before { content: "\2605"; color: #e07a2f; font-size: 1.3rem; }
+.crafts-heading-2 { margin-top: 44px; font-size: 1.5rem; }
+.crafts-heading-2::before { content: "\25C6"; color: #7a8f3a; font-size: 1rem; }
+.crafts-sub { margin: 0 6px 18px; color: #555; font-size: 1rem; }
+
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 26px; padding: 0 6px; }
+.feature-card { margin: 0; }
+.feature-open {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; height: 100%; width: 100%;
+  background: #fff; border: 3px solid #1f1f1f; border-top: 8px solid #e07a2f;
+  box-shadow: 8px 8px 0 #f1c9a5, 5px 5px 22px rgba(0,0,0,.25);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.feature-open:hover, .feature-open:focus-visible { transform: translate(-3px,-3px); box-shadow: 11px 11px 0 #f1c9a5, 6px 6px 26px rgba(0,0,0,.3); }
+.feature-open:focus-visible { outline: 3px solid #2a6fdb; outline-offset: 3px; }
+.feature-cover { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #1c1c1c; }
+.feature-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.feature-open:hover .feature-cover img { transform: scale(1.04); }
+.feature-badge {
+  position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.72); color: #fff;
+  font-size: .78rem; font-weight: 700; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px;
+}
+.feature-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; }
+.feature-title { font-family: "Playfair Display", serif; font-weight: 800; font-size: 1.35rem; line-height: 1.25; color: #111; }
+.feature-short { font-size: .98rem; line-height: 1.45; color: #333; }
+.feature-meta { font-size: .82rem; font-weight: 600; color: #7a8f3a; letter-spacing: .03em; }
+.feature-cta { margin-top: auto; padding-top: 8px; font-weight: 700; color: #c0601f; }
+
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; padding: 0 6px; }
+.album-card {
+  margin: 0; background: #fff; border: 2px solid #404040; box-shadow: 5px 5px 20px rgba(0,0,0,.4);
+  padding: 10px; display: flex; flex-direction: column;
+}
+.album-stage { aspect-ratio: 4 / 5; background: #f3f1ec; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.album-main { width: 100%; height: 100%; object-fit: contain; display: block; background: #f3f1ec; }
+.album-thumbs { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
+.album-thumb {
+  all: unset; box-sizing: border-box; position: relative; flex: 0 0 56px; height: 56px; cursor: pointer;
+  border: 2px solid transparent; opacity: .75; background: #ddd;
+}
+.album-thumb img, .thumb-blank { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album-thumb.is-active, .album-thumb:hover { border-color: #e07a2f; opacity: 1; }
+.album-thumb:focus-visible { outline: 2px solid #2a6fdb; outline-offset: 2px; }
+.thumb-play {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1rem; text-shadow: 0 0 6px rgba(0,0,0,.9);
+}
+
+/* Pop-up */
+.craft-modal {
+  position: fixed; inset: 0; z-index: 10000; background: rgba(15,15,15,.82);
+  display: flex; align-items: center; justify-content: center; padding: 3vh 3vw;
+}
+.craft-modal-panel {
+  position: relative; background: #fff; width: min(1150px, 100%); max-height: 94vh; overflow: auto;
+  border-top: 8px solid #e07a2f; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+.craft-modal-panel .feature-detail {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 26px; padding: 26px;
+}
+.craft-modal-panel .album-stage { aspect-ratio: auto; height: min(72vh, 680px); background: #111; }
+.craft-modal-panel .album-main { background: #111; }
+.craft-modal-panel .album-thumb { flex-basis: 64px; height: 64px; }
+.feature-text h3 { font-family: "Playfair Display", serif; font-weight: 800; font-size: 1.8rem; margin: 4px 0 14px; color: #111; line-height: 1.2; }
+.feature-text p { font-size: 1.04rem; line-height: 1.65; color: #2b2b2b; margin-bottom: 14px; }
+.craft-modal-close {
+  all: unset; position: sticky; float: right; top: 10px; margin: 10px 10px 0 0; z-index: 2; cursor: pointer;
+  width: 40px; height: 40px; border-radius: 50%; background: #1f1f1f; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 1.4rem; line-height: 1;
+}
+.craft-modal-close:focus-visible { outline: 3px solid #2a6fdb; outline-offset: 2px; }
+@media (max-width: 820px) {
+  .craft-modal { padding: 0; }
+  .craft-modal-panel { max-height: 100vh; height: 100%; }
+  .craft-modal-panel .feature-detail { grid-template-columns: 1fr; padding: 16px; }
+  .craft-modal-panel .album-stage { height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-open, .feature-cover img { transition: none; }
+}
+.feature-year { font-family: "Open Sans", sans-serif; font-size: 1rem; font-weight: 600; color: #c0601f; margin-left: 6px; white-space: nowrap; }

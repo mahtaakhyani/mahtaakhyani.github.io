@@ -305,7 +305,15 @@
       var key = slugify(decodeURIComponent(location.hash.slice(1)));
       if (!key) return;
       var link = bySlug[TAB_ALIASES[key] || key];
-      if (!link) return;
+      var craft = null;
+      if (!link) {
+        /* A featured craft (e.g. #rose): open its tab, then its pop-up. */
+        craft = document.getElementById('craft-' + key);
+        if (!craft) return;
+        var cpane = craft.closest('.u-tab-pane');
+        link = cpane && document.querySelector('.u-tab-link[href="#' + cpane.id + '"]');
+        if (!link) return;
+      }
 
       /* Open parent tabs first (outermost to innermost), then the target. */
       var chain = [link];
@@ -317,6 +325,7 @@
         pane = parentLink.closest('.u-tab-pane');
       }
       chain.forEach(function (a) { a.click(); });
+      if (craft) { openCraft(craft); return; }
 
       var tabs = link.closest('.u-tabs');
       if (tabs) tabs.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -379,7 +388,91 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+    13. Craft albums: thumbnails swap the main photo/video.
+        Featured crafts open a pop-up; Projects.html#rose opens it directly.
+     ------------------------------------------------------------------ */
+  function setAlbumMain(thumb) {
+    var album = thumb.closest('.album');
+    var stage = album.querySelector('.album-stage');
+    var old = stage.querySelector('.album-main');
+    if (old && old.tagName === 'VIDEO') old.pause();
+    var type = thumb.getAttribute('data-type');
+    var el = document.createElement(type === 'video' ? 'video' : 'img');
+    el.className = 'album-main';
+    el.src = thumb.getAttribute('data-src');
+    if (type === 'video') {
+      el.controls = true; el.playsInline = true; el.preload = 'metadata';
+      if (thumb.getAttribute('data-poster')) el.poster = thumb.getAttribute('data-poster');
+      el.setAttribute('aria-label', thumb.getAttribute('data-alt'));
+    } else {
+      el.alt = thumb.getAttribute('data-alt');
+    }
+    stage.replaceChild(el, old);
+    Array.prototype.forEach.call(album.querySelectorAll('.album-thumb'), function (t) {
+      t.classList.toggle('is-active', t === thumb);
+    });
+  }
+
+  var craftModal = null, craftReturnFocus = null;
+  function closeCraft() {
+    if (!craftModal) return;
+    Array.prototype.forEach.call(craftModal.querySelectorAll('video'), function (v) { v.pause(); });
+    craftModal.remove(); craftModal = null;
+    document.documentElement.style.overflow = '';
+    document.removeEventListener('keydown', craftKey);
+    if (history.replaceState) history.replaceState(null, '', '#handy-crafts');
+    if (craftReturnFocus) craftReturnFocus.focus();
+  }
+  function craftKey(e) {
+    if (e.key === 'Escape') closeCraft();
+    if (e.key === 'Tab' && craftModal) {          /* keep focus inside the pop-up */
+      var f = craftModal.querySelectorAll('button, video, a[href]');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  function openCraft(card) {
+    closeCraft();
+    var detail = card.querySelector('.feature-detail');
+    if (!detail) return;
+    craftReturnFocus = card.querySelector('.feature-open');
+    craftModal = document.createElement('div');
+    craftModal.className = 'craft-modal';
+    craftModal.setAttribute('role', 'dialog');
+    craftModal.setAttribute('aria-modal', 'true');
+    craftModal.setAttribute('aria-label', card.querySelector('.feature-title').textContent);
+    var panel = document.createElement('div');
+    panel.className = 'craft-modal-panel';
+    var close = document.createElement('button');
+    close.type = 'button'; close.className = 'craft-modal-close';
+    close.setAttribute('aria-label', 'Close'); close.innerHTML = '&times;';
+    close.addEventListener('click', closeCraft);
+    var copy = detail.cloneNode(true);
+    copy.hidden = false; copy.removeAttribute('id');
+    panel.appendChild(close); panel.appendChild(copy);
+    craftModal.appendChild(panel);
+    craftModal.addEventListener('click', function (e) { if (e.target === craftModal) closeCraft(); });
+    document.body.appendChild(craftModal);
+    document.documentElement.style.overflow = 'hidden';
+    document.addEventListener('keydown', craftKey);
+    if (history.replaceState) history.replaceState(null, '', '#' + card.id.replace(/^craft-/, ''));
+    close.focus();
+  }
+
+  function craftAlbums() {
+    document.addEventListener('click', function (e) {
+      var thumb = e.target.closest && e.target.closest('.album-thumb');
+      if (thumb) { setAlbumMain(thumb); return; }
+      var open = e.target.closest && e.target.closest('.feature-open');
+      if (open) openCraft(open.closest('.feature-card'));
+    });
+  }
+
   ready(function () {
+    try { craftAlbums(); }         catch (e) {}
     try { artViewer(); }           catch (e) {}
     try { tabDeepLinks(); }        catch (e) {}
     try { stickyHeader(); }        catch (e) {}
