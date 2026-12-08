@@ -414,14 +414,14 @@
     });
   }
 
-  var craftModal = null, craftReturnFocus = null;
+  var craftModal = null, craftReturnFocus = null, craftReturnHash = '#handy-crafts';
   function closeCraft() {
     if (!craftModal) return;
     Array.prototype.forEach.call(craftModal.querySelectorAll('video'), function (v) { v.pause(); });
     craftModal.remove(); craftModal = null;
     document.documentElement.style.overflow = '';
     document.removeEventListener('keydown', craftKey);
-    if (history.replaceState) history.replaceState(null, '', '#handy-crafts');
+    if (history.replaceState) history.replaceState(null, '', craftReturnHash);
     if (craftReturnFocus) craftReturnFocus.focus();
   }
   function craftKey(e) {
@@ -439,6 +439,8 @@
     var detail = card.querySelector('.feature-detail');
     if (!detail) return;
     craftReturnFocus = card.querySelector('.feature-open');
+    var cp = card.closest('.u-tab-pane');
+    craftReturnHash = cp && cp.id === 'tab-db8d' ? '#volunteering' : '#handy-crafts';
     craftModal = document.createElement('div');
     craftModal.className = 'craft-modal';
     craftModal.setAttribute('role', 'dialog');
